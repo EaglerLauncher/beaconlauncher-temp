@@ -31,5 +31,7 @@ jobs:
             echo "Already up to date"
             exit 0
           fi
-          git merge --ff-only upstream/main
+          git config user.name "upstream-sync[bot]"
+          git config user.email "upstream-sync[bot]@users.noreply.github.com"
+          git merge upstream/main -m "Sync upstream main"
           git push origin main
