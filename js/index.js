@@ -182,9 +182,7 @@ function generateprofile(game) {
 
 // Generate Game Options
 const dropdown = document.getElementById("dropdn");
-let margincount = 0;
 function generategames(path) {
-    margincount = 0;
     if (localStorage.getItem("customlaunchers")) {
         let gamepath;
         if (path === "./assets/json/base.json") {gamepath = "basegame"};
@@ -211,6 +209,7 @@ function generategames(path) {
             if (!localStorage.getItem("assisted")) {localStorage.setItem("assisted", JSON.stringify(data[0]))};
             gamepath = JSON.parse(localStorage.getItem("assisted"));
         };
+        while (dropdown.firstChild) {dropdown.removeChild(dropdown.firstChild)};
         data.reverse()
         data.forEach((game) => {
             generatelauncheroptions(path, game, gamepath);
@@ -225,7 +224,6 @@ function generatelauncheroptions(path, game, gamepath) {
 
         const gameoption = document.createElement("div");
         gameoption.className = "dropdownOptions";
-        gameoption.style.bottom = margincount + "vw";
         gameoption.addEventListener("click", () => {
             document.getElementById('gametitle').innerHTML = game.title;
             if (game.custom) {document.getElementById('gametitle').innerHTML = game.title.slice(4)};
@@ -258,7 +256,6 @@ function generatelauncheroptions(path, game, gamepath) {
         gameoptioninner.appendChild(gameoptiontext);
         gameoption.appendChild(gameoptioninner);
         dropdown.appendChild(gameoption);
-        margincount = margincount + 5;
 };
 
 const mods = document.getElementById("modsbox");
@@ -829,6 +826,7 @@ const externalmenu = document.getElementById("externalmenu");
 function generatenotes() {
 	document.getElementById("p").parentElement.innerHTML = "<input class=\"versionBox\" type=\"checkbox\" onchange=\"sortnote('game')\" checked><p id=\"gameselect\">Game Releases</p><input class=\"versionBox\" type=\"checkbox\" onchange=\"sortnote('site')\" checked><p id=\"siteselect\" >Site Releases</p><input id=\"hotfixselect\" class=\"versionBox\" type=\"checkbox\" onchange=\"sortnote('hotfix')\" checked><p id=\"p\">Hotfixes</p>";
     fetch("./assets/json/patchnotes.json").then((response) => response.json()).then((data) => {
+        while (notes.firstChild) {notes.removeChild(notes.firstChild)};
         data.forEach((note) => {
             const patchnote = document.createElement("div");
             patchnote.className = "patchnote";
@@ -904,6 +902,7 @@ function generatedownloads() {
     document.getElementById("p").style.display = "none";
     removesort.style.display = "none";
     fetch(jsonedition).then((response) => response.json()).then((data) => {
+        while (notes.firstChild) {notes.removeChild(notes.firstChild)};
         data.forEach((note) => {
             const patchnote = document.createElement("div");
             patchnote.className = "patchnote";
