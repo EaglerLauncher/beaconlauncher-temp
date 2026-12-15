@@ -1,19 +1,14 @@
-// Not Added Feature
-function errorNA(text) {
-    clearTimeout()
-    document.getElementById('sorry').innerHTML = "Sorry!"
-    document.getElementById('errortext').innerHTML = "The " + text + " feature hasn't been made yet."
-    document.getElementById('naerror').style.display = 'block';
-    setTimeout(function(){
-        document.getElementById('naerror').classList.add('zoom-out');
-    }, 3000);
-    setTimeout(function(){
-        document.getElementById('naerror').classList.remove('zoom-out');
-        document.getElementById('naerror').style.display = 'none';
-        document.getElementById('errortext').innerHTML = "This feature hasn't been made yet."
-    }, 3200);
+// Cached JSON loader: local assets/json files are fetched once per page load,
+// so switching tabs/headers never re-downloads them (servers/mods/patchnotes/etc.)
+const _jsonCache = Object.create(null);
+function getJSON(url) {
+    if (!_jsonCache[url]) {
+        _jsonCache[url] = fetch(url).then((response) => response.json());
+    }
+    return _jsonCache[url];
 }
 
+// Not Added Feature
 function dontForgetThePizza(alttext) {
     clearTimeout()
     document.getElementById('sorry').innerHTML = "HEY!"
@@ -193,19 +188,19 @@ function generateprofile(game) {
     let selectedGame = "";
     let running = false;
     if (!selectedGame1) {
-        fetch("./assets/json/base.json").then((response) => response.json()).then((data) => {
+        getJSON("./assets/json/base.json").then((data) => {
             selectedGame1 = JSON.stringify(data[0]); localStorage.setItem("basegame", selectedGame1);
         });
     };
     if (game === 1 && selectedGame1) {selectedGame = JSON.parse(selectedGame1);  running = true;}; 
     if (!selectedGame2) {
-        fetch("./assets/json/modded.json").then((response) => response.json()).then((data) => {
+        getJSON("./assets/json/modded.json").then((data) => {
             selectedGame2 = JSON.stringify(data[0]); localStorage.setItem("moddedgame", selectedGame2);
         });
     };
     if (game === 2 && selectedGame2) {selectedGame = JSON.parse(selectedGame2);  running = true;}; 
     if (!selectedGame3) {
-        fetch("./assets/json/assisted.json").then((response) => response.json()).then((data) => {
+        getJSON("./assets/json/assisted.json").then((data) => {
             selectedGame3 = JSON.stringify(data[0]); localStorage.setItem("assisted", selectedGame3);
         });
     };
@@ -226,7 +221,7 @@ function generateprofile(game) {
 // Generate Game Options
 const dropdown = document.getElementById("dropdn");
 function generategames(path) {
-    fetch(path).then((response) => response.json()).then((data) => {
+    getJSON(path).then((data) => {
         let gamepath;
         if (path === "./assets/json/base.json") {
             if (!localStorage.getItem("basegame")) {localStorage.setItem("basegame", JSON.stringify(data[0]))};
@@ -360,7 +355,7 @@ function generatemods() {
 	document.getElementById("modsimg").src = "./assets/images/modketplace-title.png"
 	document.getElementById("modstxt").innerHTML = "Community mods for the EaglerForge Installation."
 	mods.replaceChildren()
-    fetch("./assets/json/mods.json").then((response) => response.json()).then((data) => {
+    getJSON("./assets/json/mods.json").then((data) => {
         data.forEach((mod) => {
             const modoption = document.createElement("div");
             modoption.className = "modoption";
@@ -420,7 +415,7 @@ function newinstallation(data) {
     installationscreendetails.className = "newinstallationdetails";
     const installationscreenicons = document.createElement("div");
     installationscreenicons.className = "newinstallationicons";
-    fetch("./assets/json/icons.json").then((response) => response.json()).then((newicons) => {
+    getJSON("./assets/json/icons.json").then((newicons) => {
         newicons.forEach((newicon) => {
             const newiconimg = document.createElement("img");
             newiconimg.src = newicon;
@@ -450,7 +445,7 @@ function newinstallation(data) {
     installationscreenversion.innerHTML = "VERSION";
     const installationscreendropdown = document.createElement("select");
     installationscreendropdown.id = "installationscreendropdown";
-    fetch(data).then((response) => response.json()).then((installs) => {
+    getJSON(data).then((installs) => {
         installs.forEach((install) => {
             const installname = document.createElement("option");
             installname.innerHTML = install.title + "-" +install.version;
@@ -522,8 +517,7 @@ function newpack(data) {
     const installationscreenfooterhr = document.createElement("hr");
     const installationscreenfooterbuttons = document.createElement("div");
     installationscreenfooterbuttons.className = "newinstallationfooterbuttons";
-    console.log(installationscreendesc.value)
-    installationscreenfooterbuttons.innerHTML = `<div id="newinstallationcancel" class="classicbutton" onclick="closenotescreen();"><p class="bolded">Cancel</p></div><div id="newinstallationsave" class="greenbutton classicbutton" onclick="console.log(${installationscreendesc.value})"><p class="bolded">Save</p></div>`;
+    installationscreenfooterbuttons.innerHTML = `<div id="newinstallationcancel" class="classicbutton" onclick="closenotescreen();"><p class="bolded">Cancel</p></div><div id="newinstallationsave" class="greenbutton classicbutton"><p class="bolded">Save</p></div>`;
     installationscreenheader.prepend(installationscreenheadertitle);
     installationscreenfooter.appendChild(installationscreenfooterhr);
     installationscreenfooter.appendChild(installationscreenfooterbuttons);
@@ -566,8 +560,6 @@ async function fetchaddpack(pack, desc, links) {
   );
 
   const result = await response.json();
-  console.log(response.status, result);
-  console.log(pack, desc);
   closenotescreen();
   return result;
 }
@@ -612,7 +604,7 @@ function installationedit(data, title) {
     installationscreendetails.className = "newinstallationdetails";
     const installationscreenicons = document.createElement("div");
     installationscreenicons.className = "newinstallationicons";
-    fetch("./assets/json/icons.json").then((response) => response.json()).then((newicons) => {
+    getJSON("./assets/json/icons.json").then((newicons) => {
         newicons.forEach((newicon) => {
             const newiconimg = document.createElement("img");
             newiconimg.src = newicon;
@@ -643,7 +635,7 @@ function installationedit(data, title) {
     installationscreenversion.innerHTML = "VERSION";
     const installationscreendropdown = document.createElement("select");
     installationscreendropdown.id = "installationscreendropdown";
-    fetch(data).then((response) => response.json()).then((installs) => {
+    getJSON(data).then((installs) => {
         installs.forEach((install) => {
             const installname = document.createElement("option");
             installname.innerHTML = install.title + "-" +install.version;
@@ -700,7 +692,7 @@ function generatelaunchers(path) {
     const gamedividertop = document.createElement("hr");
     installations.appendChild(gamedividertop);
     if (localStorage.getItem("launcherpresets") == "true") {
-        fetch(path).then((response) => response.json()).then((data) => {data.forEach((game) => {
+        getJSON(path).then((data) => {data.forEach((game) => {
             if (mctheme === "true") {
 				game.title = game.title.replace("Eaglercraft", "Minecraft");
 			}
@@ -801,7 +793,7 @@ function generatelauncher(game, path) {
 
 const faqs = document.getElementById("faqbox");
 function generatefaqs() {
-    fetch("./assets/json/faqs.json").then((response) => response.json()).then((data) => {
+    getJSON("./assets/json/faqs.json").then((data) => {
         data.forEach((game) => {
             const faqoption = document.createElement("div");
             faqoption.className = "faqoption";
@@ -872,7 +864,7 @@ const notes = document.getElementById("patchnotesbox");
 const externalmenu = document.getElementById("externalmenu");
 function generatenotes() {
 	document.getElementById("p").parentElement.innerHTML = "<input class=\"versionBox\" type=\"checkbox\" onchange=\"sortnote('game')\" checked><p id=\"gameselect\">Game Releases</p><input class=\"versionBox\" type=\"checkbox\" onchange=\"sortnote('site')\" checked><p id=\"siteselect\" >Site Releases</p><input id=\"hotfixselect\" class=\"versionBox\" type=\"checkbox\" onchange=\"sortnote('hotfix')\" checked><p id=\"p\">Hotfixes</p>";
-    fetch("./assets/json/patchnotes.json").then((response) => response.json()).then((data) => {
+    getJSON("./assets/json/patchnotes.json").then((data) => {
         while (notes.firstChild) {notes.removeChild(notes.firstChild)};
         data.forEach((note) => {
             const patchnote = document.createElement("div");
@@ -948,7 +940,7 @@ function generatedownloads() {
     jsparent.innerHTML =  "<input class=\"versionBox\" type=\"checkbox\" onchange=\"sortdownload('js')\" checked><p id=\"gameselect\">Javascript</p><input class=\"versionBox\" type=\"checkbox\" onchange=\"sortdownload('wasm')\" checked><p id=\"siteselect\" >WASM-GC</p><input id=\"hotfixselect\" style=\"display: none\" class=\"versionBox\" type=\"checkbox\" onchange=\"sortnote('hotfix')\" checked><p id=\"p\" style=\"display: none;\">Hotfixes</p>";
     document.getElementById("p").style.display = "none";
     removesort.style.display = "none";
-    fetch(jsonedition).then((response) => response.json()).then((data) => {
+    getJSON(jsonedition).then((data) => {
         while (notes.firstChild) {notes.removeChild(notes.firstChild)};
         data.forEach((note) => {
             const patchnote = document.createElement("div");
@@ -994,12 +986,15 @@ function generatedownloads() {
 
 
 const servers = document.getElementById("serversbox");
+let serversRenderToken = 0;
 function generateservers() {
+	const token = ++serversRenderToken;
 	document.getElementById("versionsremove").style.display = "flex";
 	document.getElementById("addpack").style.display = "none";
 	document.getElementById("hidebr").style.display = "none";
 	while (servers.firstChild) {servers.removeChild(servers.firstChild)};
-    fetch("./assets/json/servers.json").then((response) => response.json()).then((data) => {
+    getJSON("./assets/json/servers.json").then((data) => {
+        if (token !== serversRenderToken) return;
     	shuffle(data)
         data.forEach((server) => {
             const serverdiv = document.createElement("div");
@@ -1071,11 +1066,13 @@ function generateservers() {
     });
 };
 function generatepacks() {
+	const token = ++serversRenderToken;
 	while (servers.firstChild) {servers.removeChild(servers.firstChild)};
 	document.getElementById("versionsremove").style.display = "none";
 	document.getElementById("addpack").style.display = "flex";
 	document.getElementById("hidebr").style.display = "flex";
     fetch("https://resource-packs.dutchducksdevelopment.workers.dev/items").then((response) => response.json()).then((data) => {
+        if (token !== serversRenderToken) return;
     	shuffle(data)
         data.forEach((server) => {
             const serverdiv = document.createElement("div");
@@ -1104,7 +1101,7 @@ function generatepacks() {
                 logoimgdiv.className = "logoimgdiv";
                 const logoimg = document.createElement("img");
                 logoimg.className = "logoimg"
-                logoimg.src = "./assets/images/server-icons/" + shuffle2(colors)[1]
+                logoimg.src = "./assets/images/pack-icons/" + shuffle2(colors)[1]
 
                 serverscreenheader.prepend(serverscreenheadertitle);
                 serverscreendetails.appendChild(serverscreendescription);
@@ -1118,7 +1115,7 @@ function generatepacks() {
             });
 			let colors = ["archyverse.png", "carrotcraft.png", "clans.png", "galacticpvp.png", "heartsmp.png", "jaxxmc.png", "skeletonmc.png", "vanilla.png"]
             const serverimg = document.createElement("img");
-            serverimg.src = "./assets/images/server-icons/" + shuffle2(colors)[1];
+            serverimg.src = "./assets/images/pack-icons/" + shuffle2(colors)[1];
 
             const serverdetails = document.createElement("div");
             serverdetails.className = "bolded serverdetails";
@@ -1140,7 +1137,7 @@ function generatepacks() {
 };
 
 function generaterecentnote() {
-    fetch("./assets/json/patchnotes.json").then((response) => response.json()).then((data) => {
+    getJSON("./assets/json/patchnotes.json").then((data) => {
         const note = data[0];
             const notescreenheader = document.createElement("div");
             notescreenheader.className = "bolded notescreenheader";
@@ -1667,28 +1664,28 @@ async function openmc() {
 function presetlaunchers() {
     if (presetscheckbox.checked) {
         localStorage.setItem("launcherpresets", true);
-        fetch("./assets/json/base.json").then((response) => response.json()).then((data) => {data.forEach((game) => {
+        getJSON("./assets/json/base.json").then((data) => {data.forEach((game) => {
             if (game.active == true) {localStorage.setItem(game.title, true)};
         })});
-        fetch("./assets/json/modded.json").then((response) => response.json()).then((data) => {data.forEach((game) => {
+        getJSON("./assets/json/modded.json").then((data) => {data.forEach((game) => {
             if (game.active == true) {localStorage.setItem(game.title, true)};
         })});
-        fetch("./assets/json/assisted.json").then((response) => response.json()).then((data) => {data.forEach((game) => {
+        getJSON("./assets/json/assisted.json").then((data) => {data.forEach((game) => {
             if (game.active == true) {localStorage.setItem(game.title, true)};
         })});
         return
     }
     else {
         localStorage.setItem("launcherpresets", false);
-        fetch("./assets/json/base.json").then((response) => response.json()).then((data) => {data.forEach((game) => {
+        getJSON("./assets/json/base.json").then((data) => {data.forEach((game) => {
             if (game.title === JSON.parse(localStorage.getItem("basegame")).title) {return};
             localStorage.setItem(game.title, false);
         })});
-        fetch("./assets/json/modded.json").then((response) => response.json()).then((data) => {data.forEach((game) => {
+        getJSON("./assets/json/modded.json").then((data) => {data.forEach((game) => {
             if (game.title === JSON.parse(localStorage.getItem("moddedgame")).title) {return};
             localStorage.setItem(game.title, false);
         })});
-        fetch("./assets/json/assisted.json").then((response) => response.json()).then((data) => {data.forEach((game) => {
+        getJSON("./assets/json/assisted.json").then((data) => {data.forEach((game) => {
             if (game.title === JSON.parse(localStorage.getItem("assisted")).title) {return};
             localStorage.setItem(game.title, false);
         })});
